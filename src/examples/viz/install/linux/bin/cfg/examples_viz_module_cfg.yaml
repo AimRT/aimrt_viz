@@ -1,0 +1,102 @@
+# Copyright (c) 2023, AgiBot Inc.
+# All rights reserved.
+
+aimrt:
+  plugin:
+    plugins:
+      - name: net_plugin
+        path: ./libaimrt_net_plugin.so
+        options:
+          thread_num: 4
+          http_options:
+            listen_ip: 0.0.0.0
+            listen_port: 50090
+      - name: viz_plugin
+        path: ./libaimrt_viz_plugin.so
+        options:
+          executor: default_viz_executor
+          node_name: viz_module
+          soc: tian_zhun
+          service_name: viz_module
+
+  log:
+    core_lvl: INFO # Trace/Debug/Info/Warn/Error/Fatal/Off
+    backends:
+      - type: console
+  executor:
+    executors:
+      - name: work_thread_pool
+        type: asio_thread
+        options:
+          thread_num: 4
+      - name: work_executor
+        type: asio_thread
+        options:
+          thread_num: 4
+      - name: timeout_handle
+        type: time_wheel
+        options:
+          bind_executor: work_thread_pool
+      - name: default_viz_executor
+        type: asio_thread
+        options:
+          thread_num: 4
+  rpc:
+    backends:
+      - type: http
+        options:
+          clients_options:
+            - func_name: "(pb:/channel_pub/.*)"
+              server_url: http://127.0.0.1:50080
+            - func_name: "(pb:/channel_sub/.*)"
+              server_url: http://127.0.0.1:50081
+            - func_name: "(pb:/rpc_client/.*)"
+              server_url: http://127.0.0.1:50082
+            - func_name: "(pb:/rpc_server/.*)"
+              server_url: http://127.0.0.1:50083
+            - func_name: "(pb:/viz_module/.*)"
+              server_url: http://127.0.0.1:50090
+
+    servers_options:
+      - func_name: "(.*)"
+        enable_backends: [http]
+        # enable_filters: [viz]
+    clients_options:
+      - func_name: "(pb:/channel_pub/.*)"
+        enable_backends: [http]
+        enable_filters: [viz]
+      - func_name: "(pb:/channel_sub/.*)"
+        enable_backends: [http]
+        enable_filters: [viz]
+      - func_name: "(pb:/rpc_client/.*)"
+        enable_backends: [http]
+        enable_filters: [viz]
+      - func_name: "(pb:/rpc_server/.*)"
+        enable_backends: [http]
+        enable_filters: [viz]
+      - func_name: "(pb:/viz_module/.*)"
+        enable_backends: [http]
+        enable_filters: [viz]
+  module:
+    pkgs:
+      - path: ./libviz_pkg.so
+        enable_modules: [VizModule]
+    modules:
+      - name: VizModule
+        log_lvl: INFO
+
+# Module custom configuration
+VizModule:
+  system_name: "VizModule"
+  work_executor_name: work_executor
+  node_service_list:
+    - channel_pub
+    - channel_sub
+    - rpc_client
+    - rpc_server
+    - viz_module
+  attributes:
+    - key: "开发时间"
+      value: "2025年5月"
+    - key: "联系我们"
+      value: "AimRT@agibot.com"
