@@ -23,35 +23,12 @@ export const useViewModel = (): PageViewModel => {
       nodeStaticList.value = sortArray(nodeStaticList.value, 'node_name');
       nodeDynamicList.value = sortArray(nodeDynamicList.value, 'node_name');
 
-      // 如果是首次加载或静态列表长度变化，需要重新构建整个列表
-      if (!nodeList.value.length || nodeStaticList.value.length !== nodeList.value.length) {
-        // 按 node_name 匹配融合静态和动态信息
-        nodeList.value = nodeStaticList.value.map((staticInfo: NodeBaseStaticInfo) => {
-          const matchedDynamicInfo = nodeDynamicList.value.find(
-            (dynamicInfo: NodeBaseDynamicInfo & { node_name?: string }) =>
-              dynamicInfo.node_name === staticInfo.node_name
-          );
-          return {
-            static_info: staticInfo,
-            dynamic_info: matchedDynamicInfo || ({} as NodeBaseDynamicInfo)
-          };
-        });
-        console.log('node index 全量数据更新', nodeList.value);
-      } else {
-        // 只更新现有列表中的动态数据，按 node_name 匹配
-        nodeList.value.forEach((node) => {
-          const matchedDynamicInfo = nodeDynamicList.value.find(
-            (dynamicInfo: NodeBaseDynamicInfo & { node_name?: string }) =>
-              dynamicInfo.node_name === node.static_info.node_name
-          );
-          if (matchedDynamicInfo) {
-            node.dynamic_info = matchedDynamicInfo;
-          } else {
-            node.dynamic_info = {} as NodeBaseDynamicInfo;
-          }
-        });
-        console.log('node index 动态数据更新', nodeList.value);
-      }
+      // 节点数不变时也可能发生节点替换或进程重启，按本次响应重新匹配。
+      const dynamicByName = new Map(nodeDynamicList.value.map((info) => [info.node_name, info]));
+      nodeList.value = nodeStaticList.value.map((staticInfo: NodeBaseStaticInfo) => ({
+        static_info: staticInfo,
+        dynamic_info: dynamicByName.get(staticInfo.node_name) || ({} as NodeBaseDynamicInfo)
+      }));
     } catch (error) {
       console.error('Node 索引信息请求失败', error);
       ElMessage({
