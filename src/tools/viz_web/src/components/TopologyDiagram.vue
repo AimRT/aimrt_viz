@@ -7,14 +7,20 @@
       <el-table :data="sourceData" style="width: 100%" size="small">
         <el-table-column label="节点名" min-width="25%">
           <template #default="scope">
-            <span class="clickable-cell" @click="handleClick(scope.row, 'first')">
+            <span
+              class="clickable-cell"
+              @click="emit('select', 'first', scope.row.node_name, scope.row.module_name)"
+            >
               {{ scope.row.node_name }}
             </span>
           </template>
         </el-table-column>
         <el-table-column label="模块名" min-width="50%">
           <template #default="scope">
-            <span class="clickable-cell" @click="handleClick(scope.row, 'second')">
+            <span
+              class="clickable-cell"
+              @click="emit('select', 'second', scope.row.node_name, scope.row.module_name)"
+            >
               {{ scope.row.module_name }}
             </span>
           </template>
@@ -34,14 +40,20 @@
       <el-table :data="targetData" style="width: 100%" size="small">
         <el-table-column prop="node_name" label="节点名" min-width="25%">
           <template #default="scope">
-            <span class="clickable-cell" @click="handleClick(scope.row, 'first')">
+            <span
+              class="clickable-cell"
+              @click="emit('select', 'first', scope.row.node_name, scope.row.module_name)"
+            >
               {{ scope.row.node_name }}
             </span>
           </template>
         </el-table-column>
         <el-table-column prop="module_name" label="模块名" min-width="50%">
           <template #default="scope">
-            <span class="clickable-cell" @click="handleClick(scope.row, 'second')">
+            <span
+              class="clickable-cell"
+              @click="emit('select', 'second', scope.row.node_name, scope.row.module_name)"
+            >
               {{ scope.row.module_name }}
             </span>
           </template>
@@ -86,10 +98,6 @@ let jsp: any = null;
 
 const sourceTitle = computed(() => (props.type === 'rpc' ? '客户端' : '发布端'));
 const targetTitle = computed(() => (props.type === 'rpc' ? '服务端' : '订阅端'));
-
-const handleClick = (data: NodeData, column: 'first' | 'second') => {
-  emit('select', column, data.node_name, data.module_name);
-};
 
 const repaint = () => jsp?.repaintEverything();
 
