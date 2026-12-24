@@ -76,8 +76,8 @@ function initTimer() {
     return;
   }
   timer.value = setInterval(() => {
-    let nextTs = currDuration.value - 1;
-    if (nextTs < 0) {
+    const nextTs = currDuration.value - 1;
+    if (nextTs <= 0) {
       submit();
     } else {
       currDuration.value = nextTs;
