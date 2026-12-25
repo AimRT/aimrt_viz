@@ -1,4 +1,4 @@
-import { ref, computed, type Ref, type ComputedRef } from 'vue';
+import { ref, computed, watch, type Ref, type ComputedRef } from 'vue';
 
 // 类型定义
 type SortOrder = 'ascending' | 'descending' | null;
@@ -84,6 +84,17 @@ export const useSortedPagination = <T>(
   const sortedData = computed<T[]>(() => {
     return sortArray(filteredData.value, sortField.value, sortOrder.value);
   });
+
+  // 自动刷新时，数据可能缩减到当前页之前，甚至暂时清空。
+  watch(
+    () => filteredData.value.length,
+    (total) => {
+      const lastPage = Math.max(1, Math.ceil(total / pageSize.value));
+      if (currentPage.value > lastPage) {
+        currentPage.value = lastPage;
+      }
+    }
+  );
 
   // 计算属性：当前页显示的数据
   const currentPageData = computed<T[]>(() => {
