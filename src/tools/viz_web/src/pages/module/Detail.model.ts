@@ -49,7 +49,7 @@ export const useModel = (): [PageModel] => {
     dynamicInfos: ModuleChannelDynamicInfo[]
   ): ChannelMergeInfoMeta[] {
     const mergedMap = new Map<string, ChannelMergeInfoMeta>();
-    const getKey = (topic: string, msgType: string) => `${topic}_${msgType}`;
+    const getKey = (topic: string, msgType: string) => JSON.stringify([topic, msgType]);
     staticInfos.forEach((info) => {
       mergedMap.set(getKey(info.topic, info.msg_type), {
         ...info,
