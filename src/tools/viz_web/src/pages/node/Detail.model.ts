@@ -47,14 +47,15 @@ export const useModel = (): [PageModel] => {
     return '';
   });
   const online_time_format = computed(() => {
-    if (nodeBaseDynamicInfo.value?.online_time_s) {
+    if (nodeBaseDynamicInfo.value?.online_time_s != null) {
       return formatOnlineTime(nodeBaseDynamicInfo.value.online_time_s);
     }
     return '';
   });
   const memory_usage_format = computed(() => {
-    if (nodeBaseDynamicInfo.value?.memory_usage_kb && nodeBaseDynamicInfo.value.memory_usage_percent) {
-      return formatMemory(nodeBaseDynamicInfo.value.memory_usage_kb, nodeBaseDynamicInfo.value.memory_usage_percent);
+    const info = nodeBaseDynamicInfo.value;
+    if (info?.memory_usage_kb != null && info.memory_usage_percent != null) {
+      return formatMemory(info.memory_usage_kb, info.memory_usage_percent);
     }
     return '';
   });
