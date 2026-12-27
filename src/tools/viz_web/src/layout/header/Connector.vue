@@ -37,6 +37,8 @@ const historyList = useStorage<string[]>('agent-ip-history-list', []);
 const MAX_IP_HISTORY = 3;
 const connectorRuntimeData = useContext(connectorContext);
 const route = useRoute();
+let connectionAttempt = 0;
+let lastConnectedIP = connectorRuntimeData?.value.agentIP || '';
 
 // 初始化时尝试恢复连接
 onMounted(() => {
@@ -81,12 +83,16 @@ async function connect() {
     return;
   }
 
+  const attempt = ++connectionAttempt;
+  const address = ipAddress.value;
   connectionStatus.value = ConnectionStatus.Connecting;
   connectorRuntimeData!.value.connectionStatus = ConnectionStatus.Connecting;
-  connectorRuntimeData!.value.agentIP = ipAddress.value;
+  connectorRuntimeData!.value.agentIP = address;
 
   try {
     const response = await GetSystemInfo();
+    if (attempt !== connectionAttempt) return;
+    lastConnectedIP = address;
     console.log('连接成功:', response.data);
     ElMessage({
       message: '连接成功',
@@ -101,10 +107,11 @@ async function connect() {
       connectorRuntimeData.value.connectionStatus = ConnectionStatus.Connected;
 
       // 只在连接成功时更新历史记录
-      const filteredHistory = historyList.value.filter((item) => item !== ipAddress.value);
-      historyList.value = [ipAddress.value, ...filteredHistory].slice(0, MAX_IP_HISTORY);
+      const filteredHistory = historyList.value.filter((item) => item !== address);
+      historyList.value = [address, ...filteredHistory].slice(0, MAX_IP_HISTORY);
     }
   } catch (error: any) {
+    if (attempt !== connectionAttempt) return;
     console.error('连接失败:', error);
     ElMessage({
       message: `连接失败: ${error.message || '请检查IP地址和网络'}`,
@@ -115,9 +122,10 @@ async function connect() {
     });
 
     connectionStatus.value = ConnectionStatus.Disconnected;
-    ipAddress.value = connectorRuntimeData?.value.agentIP || ''; // 连接失败时恢复为上次连接的IP
+    ipAddress.value = lastConnectedIP || address;
 
     if (connectorRuntimeData?.value) {
+      connectorRuntimeData.value.agentIP = ipAddress.value;
       connectorRuntimeData.value.connectionStatus = ConnectionStatus.Disconnected;
     }
   }
