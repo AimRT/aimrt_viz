@@ -62,7 +62,8 @@ const fetchData = async () => {
     const response = await GetResource({ resource_id: props.uuid });
 
     if (response?.data?.data) {
-      decodedContent.value = atob(response.data.data);
+      const bytes = Uint8Array.from(atob(response.data.data), (char) => char.charCodeAt(0));
+      decodedContent.value = new TextDecoder().decode(bytes);
     } else {
       throw new Error('数据为空');
     }
