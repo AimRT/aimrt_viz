@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <MyDrawer></MyDrawer>
-    <div v-if="chnDetailInfo">
+    <div v-if="chnDetailInfo?.channel_detail_static_info?.base_info">
       <!-- 基本信息部分-->
       <h3 class="descriptions-title">基本信息</h3>
       <el-descriptions :column="1" class="descriptions-item">
@@ -48,7 +48,7 @@
           <el-descriptions
             :column="1"
             class="descriptions-item"
-            v-if="chnDetailInfo?.channel_detail_dynamic_info.pub_info.module_infos.length ?? 0 > 0"
+            v-if="chnDetailInfo.channel_detail_dynamic_info?.pub_info?.module_infos?.length"
           >
             <!--当前状态信息-->
             <el-descriptions-item label="当前状态：">
@@ -74,12 +74,12 @@
 
           <!--状态表-->
           <el-table
-            :data="chnDetailInfo?.channel_detail_dynamic_info.pub_info.module_infos"
+            :data="chnDetailInfo.channel_detail_dynamic_info?.pub_info?.module_infos"
             style="width: 100%"
             stripe
             show-overflow-tooltip
             class="descriptions-table"
-            v-if="chnDetailInfo?.channel_detail_dynamic_info.pub_info.module_infos.length ?? 0 > 0"
+            v-if="chnDetailInfo.channel_detail_dynamic_info?.pub_info?.module_infos?.length"
           >
             <el-table-column type="index" label="序号" min-width="5%" />
             <el-table-column label="节点名称" min-width="20%">
@@ -120,7 +120,7 @@
           <el-descriptions
             :column="1"
             class="descriptions-item"
-            v-if="chnDetailInfo?.channel_detail_dynamic_info.sub_info.module_infos.length ?? 0 > 0"
+            v-if="chnDetailInfo.channel_detail_dynamic_info?.sub_info?.module_infos?.length"
           >
             <el-descriptions-item label="当前状态：">
               <el-descriptions :column="1" class="descriptions-item-inliner">
@@ -144,12 +144,12 @@
           </el-descriptions>
 
           <el-table
-            :data="chnDetailInfo?.channel_detail_dynamic_info.sub_info.module_infos"
+            :data="chnDetailInfo.channel_detail_dynamic_info?.sub_info?.module_infos"
             style="width: 100%"
             stripe
             show-overflow-tooltip
             class="descriptions-table"
-            v-if="chnDetailInfo?.channel_detail_dynamic_info.sub_info.module_infos.length ?? 0 > 0"
+            v-if="chnDetailInfo.channel_detail_dynamic_info?.sub_info?.module_infos?.length"
           >
             <el-table-column type="index" label="序号" min-width="5%" />
             <el-table-column label="节点名称" min-width="20%">
@@ -182,14 +182,14 @@
 
             <el-table-column prop="frequency" label="频率/Hz" min-width="15%" />
           </el-table>
-          <el-empty v-else description="无服务端信息"></el-empty>
+          <el-empty v-else description="无订阅端信息"></el-empty>
         </div>
       </div>
 
       <!-- Chn请求关系部分-->
       <h3 class="descriptions-title">Channel 请求关系</h3>
-      <div style="margin-bottom: 36px" v-if="chnDetailInfo?.channel_detail_dynamic_info.endpoint_info.length ?? 0 > 0">
-        <span v-for="item in chnDetailInfo?.channel_detail_dynamic_info.endpoint_info">
+      <div style="margin-bottom: 36px" v-if="chnDetailInfo.channel_detail_dynamic_info?.endpoint_info?.length">
+        <span v-for="item in chnDetailInfo.channel_detail_dynamic_info?.endpoint_info">
           <h4 class="descriptions-sub-title">
             {{ item.backend_name }} 后端
             <TopologyDiagram
@@ -203,7 +203,7 @@
       </div>
       <el-empty v-else description="无 Channel 请求关系信息"></el-empty>
     </div>
-    <el-empty v-else description="暂无模块详细数据" />
+    <el-empty v-else description="暂无Channel详细数据" />
   </div>
 </template>
 <script setup lang="ts">

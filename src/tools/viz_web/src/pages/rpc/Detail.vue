@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <MyDrawer></MyDrawer>
-    <div v-if="rpcDetailInfo">
+    <div v-if="rpcDetailInfo?.rpc_detail_static_info?.base_info">
       <!-- 基本信息部分-->
 
       <h3 class="descriptions-title">基本信息</h3>
@@ -65,7 +65,7 @@
           <el-descriptions
             :column="1"
             class="descriptions-item"
-            v-if="rpcDetailInfo?.rpc_detail_dynamic_info.client_info.module_infos.length ?? 0 > 0"
+            v-if="rpcDetailInfo.rpc_detail_dynamic_info?.client_info?.module_infos?.length"
           >
             <!--当前状态信息-->
             <el-descriptions-item label="当前状态：">
@@ -95,11 +95,11 @@
 
           <!--状态表-->
           <el-table
-            :data="rpcDetailInfo?.rpc_detail_dynamic_info.client_info.module_infos"
+            :data="rpcDetailInfo.rpc_detail_dynamic_info?.client_info?.module_infos"
             style="width: 100%"
             stripe
             class="descriptions-table"
-            v-if="rpcDetailInfo?.rpc_detail_dynamic_info.client_info.module_infos.length ?? 0 > 0"
+            v-if="rpcDetailInfo.rpc_detail_dynamic_info?.client_info?.module_infos?.length"
           >
             <el-table-column type="index" label="序号" min-width="5%" />
             <el-table-column label="节点名称" min-width="20%">
@@ -140,7 +140,7 @@
           <el-descriptions
             :column="1"
             class="descriptions-item"
-            v-if="rpcDetailInfo?.rpc_detail_dynamic_info.server_info.module_infos.length ?? 0 > 0"
+            v-if="rpcDetailInfo.rpc_detail_dynamic_info?.server_info?.module_infos?.length"
           >
             <el-descriptions-item label="当前状态：">
               <el-descriptions :column="1" class="descriptions-item-inliner">
@@ -168,11 +168,11 @@
           </el-descriptions>
 
           <el-table
-            :data="rpcDetailInfo?.rpc_detail_dynamic_info.server_info.module_infos"
+            :data="rpcDetailInfo.rpc_detail_dynamic_info?.server_info?.module_infos"
             style="width: 100%"
             stripe
             class="descriptions-table"
-            v-if="rpcDetailInfo?.rpc_detail_dynamic_info.server_info.module_infos.length ?? 0 > 0"
+            v-if="rpcDetailInfo.rpc_detail_dynamic_info?.server_info?.module_infos?.length"
           >
             <el-table-column type="index" label="序号" min-width="5%" />
             <el-table-column label="节点名称" min-width="20%">
@@ -211,8 +211,8 @@
 
       <!-- Rpc请求关系部分-->
       <h3 class="descriptions-title">Rpc 请求关系</h3>
-      <div style="margin-bottom: 36px" v-if="rpcDetailInfo.rpc_detail_dynamic_info.endpoint_info.length > 0">
-        <span v-for="item in rpcDetailInfo?.rpc_detail_dynamic_info.endpoint_info">
+      <div style="margin-bottom: 36px" v-if="rpcDetailInfo.rpc_detail_dynamic_info?.endpoint_info?.length">
+        <span v-for="item in rpcDetailInfo.rpc_detail_dynamic_info?.endpoint_info">
           <h4 class="descriptions-sub-title">
             {{ item.backend_name }} 后端
             <TopologyDiagram
@@ -226,7 +226,7 @@
       </div>
       <el-empty v-else description="无 Rpc 请求关系信息"></el-empty>
     </div>
-    <el-empty v-else description="暂无模块详细数据" />
+    <el-empty v-else description="暂无RPC详细数据" />
   </div>
 </template>
 <script setup lang="ts">
